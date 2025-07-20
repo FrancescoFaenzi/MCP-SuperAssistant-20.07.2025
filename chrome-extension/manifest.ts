@@ -47,9 +47,9 @@ const manifest = {
     '*://*.kimi.com/*',
   ],
 
-  permissions: ['storage', 'clipboardWrite'],
+  permissions: ['storage', 'clipboardWrite', 'webRequest', 'webRequestBlocking'],
   // permissions: ['storage', 'scripting', 'clipboardWrite'],
-  // options_page: 'options/index.html',
+  options_page: 'pages/options/index.html',
   background: {
     service_worker: 'background.js',
     type: 'module',

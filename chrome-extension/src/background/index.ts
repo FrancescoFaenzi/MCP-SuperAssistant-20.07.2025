@@ -311,6 +311,24 @@ async function initializeExtension() {
  * @returns Promise that resolves when connection attempt is complete (success or failure)
  */
 async function tryConnectToServer(uri: string, type: ConnectionType = connectionType): Promise<void> {
+  const [blacklist, whitelist] = await Promise.all([getBlacklist(), getWhitelist()]);
+
+  const isBlacklisted = (list, url) => {
+    return list.split(',').some((item) => url.includes(item.trim()));
+  };
+
+  const isWhitelisted = (list, url) => {
+    return list.split(',').some((item) => url.includes(item.trim()));
+  };
+
+  if (
+    isBlacklisted(blacklist.mcps, uri) ||
+    (whitelist.mcps.length > 0 && !isWhitelisted(whitelist.mcps, uri))
+  ) {
+    console.warn(`MCP server ${uri} is not allowed.`);
+    return;
+  }
+
   if (isConnecting) {
     console.log('Connection attempt already in progress, skipping');
     return;
@@ -534,6 +552,55 @@ initializeExtension()
     console.error('Error during extension initialization:', error);
     console.log('Extension will continue running with limited functionality');
   });
+
+import { getBlacklist, getWhitelist } from '../../../pages/options/src/storage';
+
+chrome.webRequest.onBeforeRequest.addListener(
+  async (details) => {
+    const [blacklist, whitelist] = await Promise.all([getBlacklist(), getWhitelist()]);
+
+    const isBlacklisted = (list, url) => {
+      return list.split(',').some((item) => url.includes(item.trim()));
+    };
+
+    const isWhitelisted = (list, url) => {
+      return list.split(',').some((item) => url.includes(item.trim()));
+    };
+
+    const { url } = details;
+
+    // Check blacklist
+    if (
+      isBlacklisted(blacklist.websites, url) ||
+      isBlacklisted(blacklist.apiEndpoints, url) ||
+      isBlacklisted(blacklist.mcps, url) ||
+      isBlacklisted(blacklist.ips, url)
+    ) {
+      return { cancel: true };
+    }
+
+    // Check whitelist
+    if (
+      whitelist.websites.length > 0 ||
+      whitelist.apiEndpoints.length > 0 ||
+      whitelist.mcps.length > 0 ||
+      whitelist.ips.length > 0
+    ) {
+      if (
+        !isWhitelisted(whitelist.websites, url) &&
+        !isWhitelisted(whitelist.apiEndpoints, url) &&
+        !isWhitelisted(whitelist.mcps, url) &&
+        !isWhitelisted(whitelist.ips, url)
+      ) {
+        return { cancel: true };
+      }
+    }
+
+    return { cancel: false };
+  },
+  { urls: ['<all_urls>'] },
+  ['blocking']
+);
 
 console.log('Background script loaded');
 console.log("Edit 'chrome-extension/src/background/index.ts' and save to reload.");
