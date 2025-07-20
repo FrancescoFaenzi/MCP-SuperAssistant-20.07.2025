@@ -187,16 +187,6 @@ export const useUIStore = create<UIState>()(
             timestamp: Date.now()
           });
           
-          // Emit analytics event
-          eventBus.emit('analytics:track', {
-            event: 'notification_shown',
-            parameters: {
-              notification_id: newNotification.id,
-              campaign_id: notification.campaignId,
-              type: notification.type,
-              source: 'remote'
-            }
-          });
           
           console.debug('[UIStore] Remote notification added:', newNotification);
           return newNotification.id;
@@ -219,16 +209,6 @@ export const useUIStore = create<UIState>()(
                 timestamp: Date.now()
               });
               
-              // Emit analytics event
-              eventBus.emit('analytics:track', {
-                event: 'notification_dismissed',
-                parameters: {
-                  notification_id: id,
-                  campaign_id: (notification as any).campaignId,
-                  reason: reason || 'user_dismissed',
-                  source: 'remote'
-                }
-              });
             }
           }
           

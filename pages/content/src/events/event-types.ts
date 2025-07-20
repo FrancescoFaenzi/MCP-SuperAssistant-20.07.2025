@@ -83,8 +83,6 @@ export interface EventMap {
   'user:properties-updated': { properties: Record<string, any>; timestamp: number };
   
   // Analytics events
-  'analytics:track': { event: string; parameters: Record<string, any> };
-  'analytics:user-property': { property: string; value: any };
   
   // App version events
   'app:version-updated': { oldVersion: string; newVersion: string; timestamp: number };

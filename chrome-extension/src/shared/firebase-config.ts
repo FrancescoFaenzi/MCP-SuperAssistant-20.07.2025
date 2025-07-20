@@ -1,6 +1,5 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp } from "firebase/app";
 import { getRemoteConfig, fetchAndActivate, getValue, getAll } from 'firebase/remote-config';
-import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Check if we're in a service worker environment
@@ -48,28 +47,7 @@ if (process.env.NODE_ENV === 'production' &&
 // Initialize Remote Config (works in both service worker and browser contexts)
 export const remoteConfig = getRemoteConfig(app);
 
-// Initialize Analytics only in supported environments
-let analytics: any = null;
-const initializeAnalytics = async () => {
-  if (isBrowserContext && !isServiceWorker) {
-    try {
-      const supported = await isSupported();
-      if (supported) {
-        analytics = getAnalytics(app);
-        console.log('[Firebase] Analytics initialized');
-      } else {
-        console.debug('[Firebase] Analytics not supported in this environment');
-      }
-    } catch (error) {
-      console.warn('[Firebase] Analytics initialization failed:', error);
-    }
-  }
-};
-
-// Initialize analytics asynchronously
-initializeAnalytics();
-
-export { analytics, appCheck };
+export { appCheck };
 
 // Configure Remote Config with enhanced security
 remoteConfig.settings = {

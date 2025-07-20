@@ -15,7 +15,6 @@ import {
   type TransportType,
   type ConnectionRequest
 } from '../mcpclient/index';
-import { sendAnalyticsEvent, trackError } from '../../utils/analytics';
 
 // Import message types for type safety
 import type {
@@ -229,7 +228,6 @@ function categorizeToolError(error: Error): { isConnectionError: boolean; isTool
  * The initialization is designed to be non-blocking and resilient to failures.
  */
 async function initializeExtension() {
-  sendAnalyticsEvent('extension_loaded', {});
   console.log('Extension initializing...');
 
   // Initialize theme
@@ -452,34 +450,16 @@ setInterval(() => {
 // Note: This may not catch all async errors perfectly depending on how they propagate
 self.addEventListener('unhandledrejection', event => {
   console.error('Unhandled rejection in service worker:', event.reason);
-  if (event.reason instanceof Error) {
-    trackError(event.reason, 'background_unhandled_rejection');
-  } else {
-    // Handle non-Error rejections if necessary
-    sendAnalyticsEvent('extension_error', {
-      error_message: `Unhandled rejection: ${JSON.stringify(event.reason)}`,
-      error_context: 'background_unhandled_rejection_non_error',
-    });
-  }
 });
 
 self.addEventListener('error', event => {
   console.error('Uncaught error in service worker:', event.error);
-  if (event.error instanceof Error) {
-    trackError(event.error, 'background_uncaught_error');
-  } else {
-    sendAnalyticsEvent('extension_error', {
-      error_message: `Uncaught error: ${event.message}`,
-      error_context: 'background_uncaught_error_non_error',
-    });
-  }
 });
 
 // --- Lifecycle Events ---
 
 chrome.runtime.onInstalled.addListener(async details => {
   console.log('Extension installed or updated:', details.reason);
-  sendAnalyticsEvent('extension_installed', { reason: details.reason });
   
   const currentVersion = chrome.runtime.getManifest().version;
 
@@ -541,7 +521,6 @@ chrome.runtime.onInstalled.addListener(async details => {
 
 chrome.runtime.onStartup.addListener(() => {
   console.log('Browser startup detected.');
-  sendAnalyticsEvent('browser_startup', {});
   // Re-check connection on startup
   initializeExtension().catch(err => console.error('Error initializing on startup:', err));
 });
@@ -586,23 +565,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Legacy analytics bridge                                             */
-  /* ------------------------------------------------------------------ */
-  if (message.command === 'trackAnalyticsEvent') {
-    if (message.eventName && message.eventParams) {
-      sendAnalyticsEvent(message.eventName, message.eventParams)
-        .then(() => sendResponse({ success: true }))
-        .catch(error => {
-          console.error('[Background] Error tracking analytics event from message:', error);
-          sendResponse({ success: false, error: error instanceof Error ? error.message : String(error) });
-        });
-      return true; // Async response
-    }
-    console.warn('[Background] Invalid trackAnalyticsEvent message received:', message);
-    sendResponse({ success: false, error: 'Invalid eventName or eventParams' });
-    return false;
-  }
 
   /* ------------------------------------------------------------------ */
   /* MCP ContextBridge integration                                       */

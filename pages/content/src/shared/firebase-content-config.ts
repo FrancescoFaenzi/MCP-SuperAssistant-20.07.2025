@@ -1,6 +1,5 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp } from "firebase/app";
 import { getRemoteConfig, fetchAndActivate, getValue, getAll } from 'firebase/remote-config';
-import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Environment-based configuration
@@ -39,24 +38,6 @@ if (process.env.NODE_ENV === 'production' && process.env.RECAPTCHA_SITE_KEY) {
 // Initialize Remote Config
 export const remoteConfig = getRemoteConfig(app);
 
-// Initialize Analytics in content script context
-let analytics: any = null;
-const initializeAnalytics = async () => {
-  try {
-    const supported = await isSupported();
-    if (supported) {
-      analytics = getAnalytics(app);
-      console.debug('[Firebase] Analytics initialized in content script');
-    } else {
-      console.debug('[Firebase] Analytics not supported in this environment');
-    }
-  } catch (error) {
-    console.warn('[Firebase] Analytics initialization failed:', error);
-  }
-};
-
-// Initialize analytics asynchronously
-initializeAnalytics();
 
 // Configure Remote Config with enhanced security
 remoteConfig.settings = {
@@ -131,7 +112,6 @@ remoteConfig.defaultConfig = {
 // Export Firebase instances and utilities
 export { 
   app as firebaseApp, 
-  analytics,
   appCheck,
   fetchAndActivate,
   getValue,
@@ -195,14 +175,3 @@ export const getAllRemoteConfigValues = (): Record<string, any> => {
   }
 };
 
-// Analytics helper functions (safe for content script)
-export const logAnalyticsEvent = async (eventName: string, eventParams?: Record<string, any>) => {
-  if (analytics) {
-    try {
-      await logEvent(analytics, eventName, eventParams);
-      console.debug('[Firebase] Analytics event logged:', eventName, eventParams);
-    } catch (error) {
-      console.error('[Firebase] Failed to log analytics event:', error);
-    }
-  }
-};

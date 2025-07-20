@@ -7,7 +7,6 @@ import {
   getAll,
   type RemoteConfig 
 } from 'firebase/remote-config';
-import { getAnalytics, type Analytics } from 'firebase/analytics';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Content validation and sanitization
@@ -62,7 +61,6 @@ return {
 // Initialize Firebase app
 let app: FirebaseApp;
 let remoteConfig: RemoteConfig;
-let analytics: Analytics | null = null;
 
 try {
   app = initializeApp(getFirebaseConfig());
@@ -120,7 +118,6 @@ try {
   // Initialize Analytics if available
   if (typeof window !== 'undefined') {
     try {
-      analytics = getAnalytics(app);
     } catch (error) {
       console.warn('[Firebase] Analytics initialization failed:', error);
     }
@@ -192,7 +189,6 @@ export const validateConfigContent = (content: any): ValidationResult => {
 export { 
   app as firebaseApp, 
   remoteConfig, 
-  analytics,
   fetchAndActivate,
   getValue,
   getAll,
